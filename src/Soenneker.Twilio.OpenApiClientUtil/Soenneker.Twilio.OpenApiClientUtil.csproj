@@ -46,7 +46,7 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.921" />
         <PackageReference Include="Soenneker.Kiota.GenericAuthenticationProvider" Version="11.0.65" />
-        <PackageReference Include="Soenneker.Twilio.HttpClients" Version="11.0.187" />
-        <PackageReference Include="Soenneker.Twilio.OpenApiClient" Version="11.0.83" />
+        <PackageReference Include="Soenneker.Twilio.HttpClients" Version="11.0.188" />
+        <PackageReference Include="Soenneker.Twilio.OpenApiClient" Version="11.0.84" />
     </ItemGroup>
 </Project>
