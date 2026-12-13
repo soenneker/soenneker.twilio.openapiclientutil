@@ -21,11 +21,12 @@ public sealed class TwilioOpenApiClientUtil : ITwilioOpenApiClientUtil
 
     public TwilioOpenApiClientUtil(ITwilioOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<TwilioOpenApiClient>(async token =>
+        _client = new AsyncSingleton<TwilioOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).ConfigureAwait(false);
+            var (clientProvider, config) = ((ITwilioOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).ConfigureAwait(false);
 
-            (string authHeaderName, string authHeaderValue) = GetAuthenticationHeader(configuration);
+            (string authHeaderName, string authHeaderValue) = GetAuthenticationHeader(config);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue), httpClient: httpClient);
 
