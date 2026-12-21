@@ -38,9 +38,26 @@ public sealed class TwilioOpenApiClientUtil : ITwilioOpenApiClientUtil
     {
         var apiKey = configuration.GetStringStrict("Twilio:ApiKey");
         var apiSecret = configuration.GetStringStrict("Twilio:ApiSecret");
-        string credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{apiKey}:{apiSecret}"));
-
-        return ("Authorization", $"Basic {credentials}");
+        const string prefix = "Basic ";
+        int count = checked(Encoding.ASCII.GetByteCount(apiKey) + 1 + Encoding.ASCII.GetByteCount(apiSecret));
+        int length = checked(prefix.Length + (count + 2) / 3 * 4);
+        string header = string.Create(length, (apiKey, apiSecret, count), static (destination, state) =>
+        {
+            prefix.AsSpan().CopyTo(destination);
+            Span<byte> bytes = state.count <= 256 ? stackalloc byte[state.count] : new byte[state.count];
+            try
+            {
+                int offset = Encoding.ASCII.GetBytes(state.apiKey, bytes);
+                bytes[offset++] = (byte)':';
+                Encoding.ASCII.GetBytes(state.apiSecret, bytes[offset..]);
+                Convert.TryToBase64Chars(bytes, destination[prefix.Length..], out _);
+            }
+            finally
+            {
+                System.Security.Cryptography.CryptographicOperations.ZeroMemory(bytes);
+            }
+        });
+        return ("Authorization", header);
     }
 
     public ValueTask<TwilioOpenApiClient> Get(CancellationToken cancellationToken = default)
